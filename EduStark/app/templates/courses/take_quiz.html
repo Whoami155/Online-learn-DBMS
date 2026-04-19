@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Take quiz — {{ quiz.title }}{% endblock %}
+{% block content %}
+<nav class="mb-3" aria-label="breadcrumb">
+    <ol class="breadcrumb small mb-0">
+        <li class="breadcrumb-item"><a href="{{ url_for('course_detail', course_id=course.id) }}">{{ course.title }}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ quiz.title }}</li>
+    </ol>
+</nav>
+
+<div class="page-header mb-4">
+    <p class="text-uppercase small text-muted mb-1">Quiz</p>
+    <h1 class="h3 mb-1">{{ quiz.title }}</h1>
+    {% if quiz.description %}
+        <p class="text-muted mb-0">{{ quiz.description }}</p>
+    {% endif %}
+</div>
+
+<div class="card card-soft">
+    <div class="card-body">
+        <form method="post">
+            {% for q in questions %}
+                <div class="mb-4">
+                    <div class="fw-semibold mb-2">{{ loop.index }}. {{ q.prompt }}</div>
+                    {% for c in q.choices %}
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="q_{{ q.id }}" id="q{{ q.id }}c{{ c.id }}" value="{{ c.id }}" required>
+                            <label class="form-check-label" for="q{{ q.id }}c{{ c.id }}">{{ c.text }}</label>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+            <button class="btn btn-primary btn-pill" type="submit">Submit quiz</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+

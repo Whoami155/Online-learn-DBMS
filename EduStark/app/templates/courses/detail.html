@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block title %}{{ course.title }} - EduStark{% endblock %}
+{% block content %}
+<div class="page-header d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+        <p class="text-uppercase small text-muted mb-1">Course</p>
+        <h1 class="h2 mb-2">{{ course.title }}</h1>
+        <p class="text-muted mb-2"><span class="fw-medium text-body-secondary">Instructor</span> — {{ course.instructor.name }}</p>
+        <p class="mb-0 text-body-secondary">{{ course.description }}</p>
+    </div>
+    {% if current_user.role == "instructor" and current_user.id == course.instructor_id %}
+        <a class="btn btn-primary btn-pill" href="{{ url_for('create_assignment', course_id=course.id) }}">Add assignment</a>
+    {% endif %}
+</div>
+
+{% if current_user not in course.students and current_user.id != course.instructor_id %}
+<form method="post" class="enroll-banner card-soft p-4 mb-4">
+    <input type="hidden" name="action" value="enroll">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div>
+            <strong>Join this course</strong>
+            <p class="small text-muted mb-0">Enroll to access assignments and discussion.</p>
+        </div>
+        <button class="btn btn-success btn-pill" type="submit">Enroll</button>
+    </div>
+</form>
+{% endif %}
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+            <h2 class="h5 mb-0 section-title">Assignments</h2>
+            {% if current_user.role == "instructor" and current_user.id == course.instructor_id %}
+                <a class="btn btn-sm btn-primary btn-pill" href="{{ url_for('create_assignment', course_id=course.id) }}">Add</a>
+            {% endif %}
+        </div>
+        {% for assignment in assignments %}
+            {% set sub = user_submissions.get(assignment.id) %}
+            <div class="card card-soft mb-3">
+                <div class="card-body">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                        <h3 class="h6 mb-0">{{ assignment.title }}</h3>
+                        {% if current_user.role == "instructor" and current_user.id == course.instructor_id %}
+                            <a class="btn btn-sm btn-outline-secondary btn-pill" href="{{ url_for('assignment_submissions', course_id=course.id, assignment_id=assignment.id) }}">
+                                Submissions
+                                <span class="badge bg-secondary ms-1">{{ submission_counts.get(assignment.id, 0) }}</span>
+                            </a>
+                        {% endif %}
+                    </div>
+                    <p class="text-body-secondary small mb-2">{{ assignment.details }}</p>
+                    <p class="small text-muted mb-3">
+                        <span class="due-pill">Due</span>
+                        {{ assignment.due_date.strftime("%d %b %Y") if assignment.due_date else "Not specified" }}
+                    </p>
+                    {% if assignment.resource_stored_name %}
+                        <p class="small mb-3">
+                            <span class="text-muted">Instructor file:</span>
+                            <a href="{{ url_for('download_assignment_resource', assignment_id=assignment.id) }}">
+                                {{ assignment.resource_original_name or "Download resource" }}
+                            </a>
+                        </p>
+                    {% endif %}
+
+                    {% if current_user.role == "student" %}
+                        <form method="post" enctype="multipart/form-data" class="submission-form">
+                            <input type="hidden" name="action" value="submit_assignment">
+                            <input type="hidden" name="assignment_id" value="{{ assignment.id }}">
+                            <label class="form-label small fw-medium">Your work</label>
+                            <textarea class="form-control mb-2" name="submission_content" rows="4" placeholder="Write your answer (optional if you attach a file)…">{% if sub and sub.content %}{{ sub.content }}{% endif %}</textarea>
+                            <label class="form-label small fw-medium">Attach a file from your device</label>
+                            <input class="form-control form-control-sm mb-2" type="file" name="submission_file" accept=".pdf,.png,.jpg,.jpeg,.gif,.webp,.txt,.doc,.docx,.zip,.ppt,.pptx,.xlsx,.xls,.csv">
+                            <p class="small text-muted mb-2">PDF, images, Word, Excel, PowerPoint, ZIP, TXT, or CSV — up to 16 MB.</p>
+                            {% if sub and sub.upload_stored_name %}
+                                <p class="small mb-2">
+                                    <span class="text-muted">Current file:</span>
+                                    <a href="{{ url_for('download_submission_file', submission_id=sub.id) }}">{{ sub.upload_original_name or 'Download' }}</a>
+                                </p>
+                            {% endif %}
+                            <button class="btn btn-primary btn-sm btn-pill" type="submit">
+                                {% if sub %}Update submission{% else %}Submit{% endif %}
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        {% else %}
+            <p class="text-muted">No assignments posted yet.</p>
+        {% endfor %}
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card card-soft mb-4">
+            <div class="card-body">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                    <h2 class="h5 section-title mb-0">Quizzes</h2>
+                    {% if current_user.role == "instructor" and current_user.id == course.instructor_id %}
+                        <a class="btn btn-sm btn-outline-secondary btn-pill" href="{{ url_for('create_quiz', course_id=course.id) }}">New quiz</a>
+                    {% endif %}
+                </div>
+
+                <div class="list-group list-group-flush">
+                    {% for quiz in quizzes %}
+                        <div class="list-group-item">
+                            <div class="d-flex justify-content-between align-items-start gap-2">
+                                <div>
+                                    <div class="fw-semibold">{{ quiz.title }}</div>
+                                    {% if quiz.description %}
+                                        <div class="small text-muted">{{ quiz.description }}</div>
+                                    {% endif %}
+                                    {% if current_user.role == "student" %}
+                                        {% set attempt = latest_attempts.get(quiz.id) %}
+                                        {% if attempt and attempt.submitted_at %}
+                                            <div class="small text-muted mt-1">Last score: <strong>{{ attempt.score }}%</strong></div>
+                                        {% endif %}
+                                    {% endif %}
+                                </div>
+                                <div class="d-flex gap-2">
+                                    {% if current_user.role == "instructor" and current_user.id == course.instructor_id %}
+                                        <a class="btn btn-sm btn-outline-secondary btn-pill" href="{{ url_for('edit_quiz', quiz_id=quiz.id) }}">Edit</a>
+                                    {% endif %}
+                                    <a class="btn btn-sm btn-outline-primary btn-pill" href="{{ url_for('take_quiz', quiz_id=quiz.id) }}">Take</a>
+                                </div>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="list-group-item text-muted small">No quizzes yet.</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="card card-soft discussion-panel">
+            <div class="card-body">
+                <h2 class="h5 section-title mb-3">Discussion</h2>
+                <form method="post" class="mb-3">
+                    <input type="hidden" name="action" value="post_discussion">
+                    <textarea class="form-control mb-2" name="content" rows="3" placeholder="Ask a question or share an idea…" required></textarea>
+                    <button class="btn btn-outline-primary btn-sm btn-pill" type="submit">Post</button>
+                </form>
+
+                <div class="discussion-box">
+                    {% for post in posts %}
+                        <div class="discussion-item">
+                            <p class="mb-1">{{ post.content }}</p>
+                            <small class="text-muted">{{ post.author.name }} · {{ post.created_at.strftime("%d %b %Y, %H:%M") }}</small>
+                        </div>
+                    {% else %}
+                        <p class="text-muted small mb-0">No messages yet — start the thread.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

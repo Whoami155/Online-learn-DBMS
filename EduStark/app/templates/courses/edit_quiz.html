@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Edit quiz — {{ quiz.title }}{% endblock %}
+{% block content %}
+<nav class="mb-3" aria-label="breadcrumb">
+    <ol class="breadcrumb small mb-0">
+        <li class="breadcrumb-item"><a href="{{ url_for('course_detail', course_id=course.id) }}">{{ course.title }}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ quiz.title }}</li>
+    </ol>
+</nav>
+
+<div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <p class="text-uppercase small text-muted mb-1">Quiz</p>
+        <h1 class="h3 mb-0">{{ quiz.title }}</h1>
+        {% if quiz.description %}
+            <p class="text-muted mb-0">{{ quiz.description }}</p>
+        {% endif %}
+    </div>
+    <a class="btn btn-outline-primary btn-pill" href="{{ url_for('take_quiz', quiz_id=quiz.id) }}">Preview</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card card-soft">
+            <div class="card-body">
+                <h2 class="h6 section-title mb-3">Add question</h2>
+                <form method="post">
+                    <input type="hidden" name="action" value="add_question">
+                    <div class="mb-3">
+                        <label class="form-label">Question</label>
+                        <textarea class="form-control" name="prompt" rows="3" required></textarea>
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-12">
+                            <label class="form-label small">Choice 1</label>
+                            <input class="form-control" name="choice1" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small">Choice 2</label>
+                            <input class="form-control" name="choice2" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small">Choice 3</label>
+                            <input class="form-control" name="choice3" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small">Choice 4</label>
+                            <input class="form-control" name="choice4" required>
+                        </div>
+                    </div>
+                    <div class="mt-3 mb-4">
+                        <label class="form-label">Correct answer</label>
+                        <select class="form-select" name="correct">
+                            <option value="1">Choice 1</option>
+                            <option value="2">Choice 2</option>
+                            <option value="3">Choice 3</option>
+                            <option value="4">Choice 4</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary btn-pill" type="submit">Add question</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card card-soft">
+            <div class="card-body">
+                <h2 class="h6 section-title mb-3">Questions ({{ questions|length }})</h2>
+                <div class="list-group list-group-flush">
+                    {% for q in questions %}
+                        <div class="list-group-item">
+                            <div class="d-flex justify-content-between align-items-start gap-2">
+                                <div class="small">
+                                    <div class="fw-semibold">{{ q.prompt }}</div>
+                                    <ol class="mb-0 mt-2">
+                                        {% for c in q.choices %}
+                                            <li class="{% if c.is_correct %}fw-semibold{% endif %}">
+                                                {{ c.text }} {% if c.is_correct %}<span class="text-success">(correct)</span>{% endif %}
+                                            </li>
+                                        {% endfor %}
+                                    </ol>
+                                </div>
+                                <form method="post">
+                                    <input type="hidden" name="action" value="delete_question">
+                                    <input type="hidden" name="question_id" value="{{ q.id }}">
+                                    <button class="btn btn-sm btn-outline-danger btn-pill" type="submit">Delete</button>
+                                </form>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="list-group-item text-muted small">No questions yet.</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

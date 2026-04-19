@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}New course — EduStark{% endblock %}
+{% block content %}
+<div class="row justify-content-center py-2">
+    <div class="col-md-8">
+        <div class="card card-soft auth-card">
+            <div class="card-body">
+                <h1 class="h4 mb-1">Create a course</h1>
+                <p class="text-muted small mb-4">Add a title and description learners will see in the catalog.</p>
+                <form method="post">
+                    <div class="mb-3">
+                        <label class="form-label">Course title</label>
+                        <input class="form-control" name="title" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-control" name="description" rows="5" required></textarea>
+                    </div>
+                    <button class="btn btn-primary btn-pill" type="submit">Create course</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

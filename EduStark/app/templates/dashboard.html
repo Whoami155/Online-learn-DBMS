@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — EduStark{% endblock %}
+{% block content %}
+<div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <p class="text-uppercase small text-muted mb-1">Welcome</p>
+        <h1 class="h3 mb-0">Your dashboard</h1>
+    </div>
+    {% if current_user.role == "instructor" %}
+        <a class="btn btn-primary btn-pill" href="{{ url_for('create_course') }}">Create course</a>
+    {% endif %}
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card card-soft h-100">
+            <div class="card-body">
+                <h2 class="h6 section-title mb-3">Enrolled courses</h2>
+                <div class="list-group list-group-flush">
+                    {% for course in enrolled_courses %}
+                        <a class="list-group-item list-group-item-action" href="{{ url_for('course_detail', course_id=course.id) }}">
+                            {{ course.title }}
+                        </a>
+                    {% else %}
+                        <p class="text-muted small mb-0">No enrollments yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if current_user.role == "instructor" %}
+    <div class="col-md-6">
+        <div class="card card-soft h-100">
+            <div class="card-body">
+                <h2 class="h6 section-title mb-3">Courses you teach</h2>
+                <div class="list-group list-group-flush">
+                    {% for course in created_courses %}
+                        <a class="list-group-item list-group-item-action" href="{{ url_for('course_detail', course_id=course.id) }}">
+                            {{ course.title }}
+                        </a>
+                    {% else %}
+                        <p class="text-muted small mb-0">No courses yet — create your first.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

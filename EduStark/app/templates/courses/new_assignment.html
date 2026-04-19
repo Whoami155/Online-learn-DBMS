@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}New assignment — {{ course.title }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center py-2">
+    <div class="col-md-8">
+        <div class="card card-soft auth-card">
+            <div class="card-body">
+                <p class="text-uppercase small text-muted mb-1">{{ course.title }}</p>
+                <h1 class="h4 mb-4">Add assignment</h1>
+                <form method="post" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label class="form-label">Title</label>
+                        <input class="form-control" name="title" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Details</label>
+                        <textarea class="form-control" name="details" rows="4" required></textarea>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label">Due date (optional)</label>
+                        <input class="form-control" type="date" name="due_date">
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label">Assignment attachment (optional)</label>
+                        <input class="form-control" type="file" name="resource_file" accept=".pdf,.png,.jpg,.jpeg,.gif,.webp,.txt,.doc,.docx,.zip,.ppt,.pptx,.xlsx,.xls,.csv">
+                        <div class="form-text">Upload notes/slides/templates students can download (max 16 MB).</div>
+                    </div>
+                    <button class="btn btn-primary btn-pill" type="submit">Add assignment</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

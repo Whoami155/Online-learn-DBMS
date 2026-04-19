@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Quiz result — {{ quiz.title }}{% endblock %}
+{% block content %}
+<nav class="mb-3" aria-label="breadcrumb">
+    <ol class="breadcrumb small mb-0">
+        <li class="breadcrumb-item"><a href="{{ url_for('course_detail', course_id=course.id) }}">{{ course.title }}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Result</li>
+    </ol>
+</nav>
+
+<div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <p class="text-uppercase small text-muted mb-1">Quiz result</p>
+        <h1 class="h3 mb-0">{{ quiz.title }}</h1>
+        <p class="text-muted mb-0">Score: <strong>{{ attempt.score }}%</strong></p>
+    </div>
+    <a class="btn btn-outline-secondary btn-pill" href="{{ url_for('course_detail', course_id=course.id) }}">Back to course</a>
+</div>
+
+<div class="card card-soft">
+    <div class="card-body">
+        {% for q in questions %}
+            {% set ans = answers.get(q.id) %}
+            {% set correct = correct_choice_by_q.get(q.id) %}
+            <div class="mb-4">
+                <div class="fw-semibold mb-2">{{ loop.index }}. {{ q.prompt }}</div>
+                <div class="small">
+                    <div class="mb-1">
+                        <span class="text-muted">Your answer:</span>
+                        {% if ans and ans.choice %}
+                            <strong>{{ ans.choice.text }}</strong>
+                        {% else %}
+                            <span class="text-muted">—</span>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <span class="text-muted">Correct answer:</span>
+                        <strong>{{ correct.text if correct else "—" }}</strong>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+

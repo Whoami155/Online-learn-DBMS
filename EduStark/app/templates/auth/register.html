@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Register — EduStark{% endblock %}
+{% block content %}
+<div class="row justify-content-center py-3">
+    <div class="col-md-6">
+        <div class="card card-soft auth-card">
+            <div class="card-body">
+                <h1 class="h4 mb-1">Create account</h1>
+                <p class="text-muted small mb-4">Join as a student or instructor.</p>
+                <form method="post">
+                    <div class="mb-3">
+                        <label class="form-label">Full name</label>
+                        <input class="form-control" type="text" name="name" autocomplete="name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input class="form-control" type="email" name="email" autocomplete="email" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Password</label>
+                        <input class="form-control" type="password" name="password" minlength="6" autocomplete="new-password" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label">Role</label>
+                        <select class="form-select" name="role">
+                            <option value="student">Student</option>
+                            <option value="instructor">Instructor</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary w-100 btn-pill" type="submit">Register</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
