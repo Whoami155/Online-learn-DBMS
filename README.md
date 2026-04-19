@@ -1,6 +1,6 @@
 # EduStark
 
-EduStark is a small **online learning platform** built with **Flask** and **MySQL** (SQLite supported for local development). Instructors create courses, assignments, and quizzes; learners enroll, submit work (including file uploads), take auto-graded quizzes, and participate in course discussions.
+EduStark is a small **online learning platform** built with **Flask** and **MySQL**. Instructors create courses, assignments, and quizzes; learners enroll, submit work (including file uploads), take auto-graded quizzes, and participate in course discussions.
 
 ---
 
